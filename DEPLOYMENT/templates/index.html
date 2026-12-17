@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Phishing Detection System</title>
+
+    <style>
+
+        /* 1. GLOBAL STYLING */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+
+        /* 2. HEADER */
+
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 22px 8%;
+        }
+
+        header h2 {
+            font-size: 23px;
+        }
+
+
+        /* 3. MAIN CONTAINER */
+
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .main-card {
+            background: white;
+            padding: 40px;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+            text-align: center;
+        }
+
+        .main-card h1 {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .description {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+
+        /* 4. DYNAMIC SCANNING NOTICE */
+
+        .demo-notice {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+
+        /* 5. URL INPUT */
+
+        input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+        input:focus {
+            outline: 2px solid #93c5fd;
+            border-color: #2563eb;
+        }
+
+        input:disabled {
+            background: #f1f5f9;
+            cursor: not-allowed;
+        }
+
+
+        /* 6. SCAN BUTTON */
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+
+        /* 7. LOADING SPINNER */
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255,255,255,0.4);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+
+        /* 8. STATUS MESSAGE */
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 16px;
+            border-radius: 8px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            white-space: pre-line;
+        }
+
+        .loading-message {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+
+        /* 9. ANALYSIS REPORT */
+
+        #analysisReport {
+            display: none;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .report-heading {
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+
+        /* 10. CLASSIFICATION RESULT */
+
+        .classification-box {
+            padding: 25px 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .legitimate-result {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .phishing-result {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .result-icon {
+            font-size: 42px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        #classificationText {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        #scannedUrl {
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+
+        /* 11. PROBABILITY BARS */
+
+        .probability-section {
+            text-align: left;
+            margin-bottom: 25px;
+        }
+
+        .probability-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .legitimate-label {
+            color: #166534;
+        }
+
+        .phishing-label {
+            color: #991b1b;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 14px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 20px;
+            transition: width 0.8s ease;
+        }
+
+        #legitimateBar {
+            background: #16a34a;
+        }
+
+        #phishingBar {
+            background: #dc2626;
+        }
+
+
+        /* 12. PERFORMANCE METRIC CARDS */
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px 10px;
+        }
+
+        .metric-icon {
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .metric-label {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+
+        /* 13. SAFETY DISCLAIMER */
+
+        .warning-box {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 25px;
+            font-size: 13px;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+
+        /* 14. PROJECT NOTE AND FOOTER */
+
+        .note {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+
+        /* 15. RESPONSIVE DESIGN */
+
+        @media (max-width: 600px) {
+
+            .container {
+                margin: 20px auto;
+                padding: 12px;
+            }
+
+            .main-card {
+                padding: 22px 16px;
+            }
+
+            .main-card h1 {
+                font-size: 24px;
+            }
+
+            #classificationText {
+                font-size: 24px;
+            }
+
+            .metrics-grid {
+                gap: 10px;
+            }
+
+            .metric-value {
+                font-size: 20px;
+            }
+
+            .metric-label {
+                font-size: 12px;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .spinner {
+                animation: none;
+            }
+
+            .progress-fill {
+                transition: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <!-- WEBSITE HEADER -->
+
+    <header>
+
+        <h2>Phishing Detection System</h2>
+
+    </header>
+
+
+    <!-- MAIN WEBSITE CONTAINER -->
+
+    <div class="container">
+
+        <div class="main-card">
+
+            <h1>Website Security Checker</h1>
+
+            <p class="description">
+
+                Check whether a website is potentially phishing
+                or legitimate using a Machine Learning model.
+
+            </p>
+
+
+            <!-- DYNAMIC SCANNING NOTICE -->
+
+            <div class="demo-notice">
+
+                <strong>Dynamic Website Scanning</strong>
+
+                <br>
+
+                Enter a public HTTP or HTTPS website URL.
+
+                <br>
+
+                Scanning depends on website accessibility
+                and external feature availability.
+
+            </div>
+
+
+            <!-- URL INPUT -->
+
+            <input
+                type="text"
+                id="urlInput"
+                aria-label="Website URL"
+                placeholder="Enter website URL (e.g. google.com)"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                maxlength="4096"
+            >
+
+
+            <!-- SCAN BUTTON -->
+
+            <button
+                id="scanButton"
+                type="button"
+                onclick="checkWebsite()"
+            >
+
+                Scan Website
+
+            </button>
+
+
+            <!-- LOADING AND ERROR MESSAGE -->
+
+            <div
+                id="result"
+                role="status"
+                aria-live="polite"
+            ></div>
+
+
+            <!-- PROFESSIONAL ANALYSIS REPORT -->
+
+            <section
+                id="analysisReport"
+                aria-label="Website analysis report"
+                aria-live="polite"
+            >
+
+                <h2 class="report-heading">
+
+                    WEBSITE ANALYSIS REPORT
+
+                </h2>
+
+
+                <!-- CLASSIFICATION -->
+
+                <div
+                    id="classificationBox"
+                    class="classification-box"
+                >
+
+                    <div
+                        id="resultIcon"
+                        class="result-icon"
+                        aria-hidden="true"
+                    ></div>
+
+                    <h2 id="classificationText"></h2>
+
+                    <p id="scannedUrl"></p>
+
+                </div>
+
+
+                <!-- PROBABILITY SECTION -->
+
+                <div class="probability-section">
+
+                    <div class="probability-row legitimate-label">
+
+                        <span>Legitimate Probability</span>
+
+                        <span id="legitimatePercentage">0%</span>
+
+                    </div>
+
+                    <div
+                        class="progress-track"
+                        role="progressbar"
+                        aria-label="Legitimate model probability"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                    >
+
+                        <div
+                            id="legitimateBar"
+                            class="progress-fill"
+                        ></div>
+
+                    </div>
+
+
+                    <div class="probability-row phishing-label">
+
+                        <span>Phishing Probability</span>
+
+                        <span id="phishingPercentage">0%</span>
+
+                    </div>
+
+                    <div
+                        class="progress-track"
+                        role="progressbar"
+                        aria-label="Phishing model probability"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                    >
+
+                        <div
+                            id="phishingBar"
+                            class="progress-fill"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PERFORMANCE METRICS -->
+
+                <div class="metrics-grid">
+
+                    <div class="metric-card">
+
+                        <div class="metric-icon">📊</div>
+
+                        <div
+                            class="metric-value"
+                            id="featuresCount"
+                        >0</div>
+
+                        <div class="metric-label">
+
+                            Features Analyzed
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="metric-card">
+
+                        <div class="metric-icon">⚙️</div>
+
+                        <div
+                            class="metric-value"
+                            id="extractionTime"
+                        >0s</div>
+
+                        <div class="metric-label">
+
+                            Feature Extraction Time
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="metric-card">
+
+                        <div class="metric-icon">🤖</div>
+
+                        <div
+                            class="metric-value"
+                            id="predictionTime"
+                        >0s</div>
+
+                        <div class="metric-label">
+
+                            Model Prediction Time
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="metric-card">
+
+                        <div class="metric-icon">⏱️</div>
+
+                        <div
+                            class="metric-value"
+                            id="totalTime"
+                        >0s</div>
+
+                        <div class="metric-label">
+
+                            Total Scanning Time
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SAFETY DISCLAIMER -->
+
+                <div class="warning-box">
+
+                    <strong>Important Notice:</strong>
+
+                    Model predictions do not guarantee website
+                    safety. These probabilities represent model
+                    estimates, not verified security guarantees.
+
+                    <br><br>
+
+                    An unsuccessful scan does not mean that a
+                    website is phishing or legitimate.
+
+                </div>
+
+            </section>
+
+
+            <!-- PROJECT INFORMATION -->
+
+            <p class="note">
+
+                Machine Learning based Phishing Detection
+
+                <br>
+
+                Random Forest Classification | 76 Features
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        Phishing Detection Project | Machine Learning
+
+    </footer>
+
+
+    <!-- JAVASCRIPT BACKEND INTEGRATION -->
+
+    <script>
+
+        let isScanning = false;
+
+
+        // ======================================
+        // 1. DISPLAY STATUS MESSAGE
+        // ======================================
+
+        function showMessage(message, type) {
+
+            const result = document.getElementById("result");
+
+            result.className = type;
+
+            result.style.display = "block";
+
+            result.textContent = message;
+
+        }
+
+
+        // ======================================
+        // 2. VALIDATE SCANNED URL
+        // ======================================
+
+        function validateScannedUrl(scannedUrl, requestedUrl) {
+
+            if (
+                typeof scannedUrl !== "string" ||
+                scannedUrl.length === 0 ||
+                scannedUrl.length > 4096
+            ) {
+
+                throw new Error("Invalid scanned URL.");
+
+            }
+
+            let expected;
+            let received;
+
+            try {
+
+                const inputUrl = requestedUrl.includes("://")
+                    ? requestedUrl
+                    : "https://" + requestedUrl;
+
+                expected = new URL(inputUrl);
+
+                received = new URL(scannedUrl);
+
+            } catch {
+
+                throw new Error("Invalid scanned URL.");
+
+            }
+
+            if (
+                !["http:", "https:"].includes(received.protocol) ||
+                received.username ||
+                received.password ||
+                received.hash ||
+                received.port
+            ) {
+
+                throw new Error("Invalid scanned URL.");
+
+            }
+
+            const expectedHostname =
+                expected.hostname.toLowerCase().replace(/\.$/, "");
+
+            const receivedHostname =
+                received.hostname.toLowerCase();
+
+            if (
+                expected.protocol !== received.protocol ||
+                expectedHostname !== receivedHostname ||
+                expected.port !== received.port ||
+                expected.pathname !== received.pathname ||
+                expected.search !== received.search
+            ) {
+
+                throw new Error("Incorrect scanned URL.");
+
+            }
+
+        }
+
+
+        // ======================================
+        // 3. VALIDATE API RESPONSE
+        // ======================================
+
+        function validatePrediction(data, requestedUrl) {
+
+            if (
+                !data ||
+                typeof data !== "object" ||
+                Array.isArray(data) ||
+                data.success !== true
+            ) {
+
+                throw new Error("Invalid API response.");
+
+            }
+
+            if (data.mode !== "Dynamic local scanning") {
+
+                throw new Error("Incorrect scanning mode.");
+
+            }
+
+            if (
+                data.prediction !== 0 &&
+                data.prediction !== 1
+            ) {
+
+                throw new Error("Invalid prediction received.");
+
+            }
+
+            const expectedLabel =
+                data.prediction === 0
+                    ? "Legitimate"
+                    : "Phishing";
+
+            if (data.result !== expectedLabel) {
+
+                throw new Error("Inconsistent classification.");
+
+            }
+
+            validateScannedUrl(data.url, requestedUrl);
+
+            if (data.features_extracted !== 76) {
+
+                throw new Error("Incorrect feature count.");
+
+            }
+
+            const legitimate = data.legitimate_probability;
+
+            const phishing = data.phishing_probability;
+
+            if (
+                !Number.isFinite(legitimate) ||
+                !Number.isFinite(phishing) ||
+                legitimate < 0 ||
+                legitimate > 1 ||
+                phishing < 0 ||
+                phishing > 1
+            ) {
+
+                throw new Error("Invalid model probabilities.");
+
+            }
+
+            if (Math.abs(legitimate + phishing - 1) > 0.000001) {
+
+                throw new Error("Invalid probability total.");
+
+            }
+
+            const expectedPrediction =
+                phishing > legitimate ? 1 : 0;
+
+            if (data.prediction !== expectedPrediction) {
+
+                throw new Error(
+                    "Prediction and probabilities are inconsistent."
+                );
+
+            }
+
+            const timings = [
+
+                data.extraction_time,
+
+                data.prediction_time,
+
+                data.total_time
+
+            ];
+
+            if (
+                timings.some(
+                    value =>
+                        !Number.isFinite(value) || value < 0
+                )
+            ) {
+
+                throw new Error("Invalid scanning time.");
+
+            }
+
+        }
+
+
+        // ======================================
+        // 4. DISPLAY PROFESSIONAL RESULTS
+        // ======================================
+
+        function displayPrediction(data) {
+
+            const report =
+                document.getElementById("analysisReport");
+
+            const classificationBox =
+                document.getElementById("classificationBox");
+
+            const classificationText =
+                document.getElementById("classificationText");
+
+            const resultIcon =
+                document.getElementById("resultIcon");
+
+
+            // Classification styling
+
+            if (data.prediction === 0) {
+
+                classificationBox.className =
+                    "classification-box legitimate-result";
+
+                classificationText.textContent =
+                    "Legitimate";
+
+                resultIcon.textContent = "✓";
+
+            } else {
+
+                classificationBox.className =
+                    "classification-box phishing-result";
+
+                classificationText.textContent =
+                    "Phishing";
+
+                resultIcon.textContent = "⚠";
+
+            }
+
+
+            // Display normalized scanned URL
+
+            document.getElementById("scannedUrl")
+                .textContent = data.url;
+
+
+            // Convert probabilities into percentages
+
+            const legitimatePercentage =
+                data.legitimate_probability * 100;
+
+            const phishingPercentage =
+                data.phishing_probability * 100;
+
+
+            document.getElementById("legitimatePercentage")
+                .textContent =
+                    legitimatePercentage.toFixed(2) + "%";
+
+            document.getElementById("phishingPercentage")
+                .textContent =
+                    phishingPercentage.toFixed(2) + "%";
+
+
+            // Prepare animated probability bars
+
+            const legitimateBar =
+                document.getElementById("legitimateBar");
+
+            const phishingBar =
+                document.getElementById("phishingBar");
+
+            legitimateBar.style.width = "0%";
+
+            phishingBar.style.width = "0%";
+
+
+            legitimateBar.parentElement.setAttribute(
+                "aria-valuenow",
+                legitimatePercentage.toFixed(2)
+            );
+
+            phishingBar.parentElement.setAttribute(
+                "aria-valuenow",
+                phishingPercentage.toFixed(2)
+            );
+
+
+            // Display performance metrics
+
+            document.getElementById("featuresCount")
+                .textContent = data.features_extracted;
+
+            document.getElementById("extractionTime")
+                .textContent =
+                    data.extraction_time.toFixed(2) + "s";
+
+            document.getElementById("predictionTime")
+                .textContent =
+                    data.prediction_time.toFixed(4) + "s";
+
+            document.getElementById("totalTime")
+                .textContent =
+                    data.total_time.toFixed(2) + "s";
+
+
+            // Hide loading message
+
+            document.getElementById("result")
+                .style.display = "none";
+
+
+            // Display final report
+
+            report.style.display = "block";
+
+
+            // Trigger probability bar animation
+
+            requestAnimationFrame(() => {
+
+                requestAnimationFrame(() => {
+
+                    legitimateBar.style.width =
+                        legitimatePercentage + "%";
+
+                    phishingBar.style.width =
+                        phishingPercentage + "%";
+
+                });
+
+            });
+
+        }
+
+
+        // ======================================
+        // 5. MAIN WEBSITE SCANNING FUNCTION
+        // ======================================
+
+        async function checkWebsite() {
+
+            const urlInput =
+                document.getElementById("urlInput");
+
+            const scanButton =
+                document.getElementById("scanButton");
+
+            const report =
+                document.getElementById("analysisReport");
+
+            const url = urlInput.value.trim();
+
+
+            // Prevent duplicate scanning
+
+            if (isScanning) {
+
+                return;
+
+            }
+
+
+            // Hide previous prediction
+
+            report.style.display = "none";
+
+
+            // Validate empty URL
+
+            if (url === "") {
+
+                showMessage(
+
+                    "Please enter a website URL.",
+
+                    "error-message"
+
+                );
+
+                return;
+
+            }
+
+
+            // Validate maximum URL length
+
+            if (url.length > 4096) {
+
+                showMessage(
+
+                    "Website URL is too long.",
+
+                    "error-message"
+
+                );
+
+                return;
+
+            }
+
+
+            // Activate loading state
+
+            isScanning = true;
+
+            scanButton.disabled = true;
+
+            urlInput.disabled = true;
+
+
+            scanButton.innerHTML =
+                '<span class="spinner" aria-hidden="true"></span>' +
+                'Scanning Website...';
+
+
+            showMessage(
+
+                "Analyzing website features...\n" +
+                "Please wait while the model processes your request.",
+
+                "loading-message"
+
+            );
+
+
+            // Browser-side request timeout
+
+            const controller = new AbortController();
+
+            const timeoutId = setTimeout(() => {
+
+                controller.abort();
+
+            }, 45000);
+
+
+            try {
+
+                // Send URL to Flask backend
+
+                const response = await fetch("/scan", {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type": "application/json"
+
+                    },
+
+                    body: JSON.stringify({
+
+                        url: url
+
+                    }),
+
+                    signal: controller.signal
+
+                });
+
+
+                // Receive JSON response
+
+                let data;
+
+                try {
+
+                    data = await response.json();
+
+                } catch {
+
+                    throw new Error(
+                        "Invalid response received from the server."
+                    );
+
+                }
+
+
+                // Validate response structure
+
+                if (
+                    !data ||
+                    typeof data !== "object" ||
+                    Array.isArray(data)
+                ) {
+
+                    throw new Error("Invalid API response.");
+
+                }
+
+
+                // Check API status
+
+                if (!response.ok || data.success !== true) {
+
+                    const message =
+                        typeof data.error === "string" &&
+                        data.error.trim() &&
+                        data.error.length <= 500
+
+                            ? data.error
+
+                            : "Website scanning failed.";
+
+                    throw new Error(message);
+
+                }
+
+
+                // Validate prediction response
+
+                validatePrediction(data, url);
+
+
+                // Display final analysis report
+
+                displayPrediction(data);
+
+
+            } catch (error) {
+
+                // Hide incomplete report
+
+                report.style.display = "none";
+
+
+                // Handle browser-side timeout
+
+                if (controller.signal.aborted) {
+
+                    showMessage(
+
+                        "Scanning request timed out. " +
+                        "Please try again later.",
+
+                        "error-message"
+
+                    );
+
+                } else {
+
+                    showMessage(
+
+                        "Unable to complete scan: " +
+                        (
+                            error instanceof Error
+                                ? error.message
+                                : "Unexpected scanning error."
+                        ),
+
+                        "error-message"
+
+                    );
+
+                }
+
+
+            } finally {
+
+                // Clear request timeout
+
+                clearTimeout(timeoutId);
+
+
+                // Restore normal website state
+
+                isScanning = false;
+
+                scanButton.disabled = false;
+
+                urlInput.disabled = false;
+
+                scanButton.textContent = "Scan Website";
+
+            }
+
+        }
+
+
+        // ======================================
+        // 6. SUPPORT ENTER KEY SCANNING
+        // ======================================
+
+        document.getElementById("urlInput")
+            .addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    checkWebsite();
+
+                }
+
+            });
+
+    </script>
+
+</body>
+
+</html>

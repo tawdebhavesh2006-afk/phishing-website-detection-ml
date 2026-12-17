@@ -1,0 +1,45 @@
+# Confidential credentials
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Development backups
+*_backup_*.py
+
+# Archived development files
+archive/
+
+# Jupyter cache
+.ipynb_checkpoints/
+
+# Editor settings
+.vscode/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Operating system files
+Thumbs.db
+.DS_Store
+
+# Previous machine learning models
+final_rf_model.pkl
+phishing_rf_77_model.pkl
+phishing_rf_77_features.pkl
+phishing_rf_79_model.pkl
+phishing_rf_79_features.pkl
+rf_80_candidate.pkl
+# Installation verification environment
+.venv_verify/

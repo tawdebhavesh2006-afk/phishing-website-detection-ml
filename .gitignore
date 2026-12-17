@@ -1,0 +1,66 @@
+# Confidential credentials
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Development backups
+*_backup_*.py
+
+# Archived development files
+archive/
+
+# Jupyter cache
+.ipynb_checkpoints/
+
+# Editor settings
+.vscode/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Operating system files
+Thumbs.db
+.DS_Store
+
+# Previous machine learning models
+final_rf_model.pkl
+phishing_rf_77_model.pkl
+phishing_rf_77_features.pkl
+phishing_rf_79_model.pkl
+phishing_rf_79_features.pkl
+rf_80_candidate.pkl
+# Historical baseline tests
+*_baseline.py
+
+# Private internship documents
+*.docx
+*.pdf
+
+# Datasets pending publication review
+*.csv
+
+# Previous preprocessing artifacts
+standard_scaler.pkl
+
+# Notebooks pending publication review
+*.ipynb
+
+# Legacy demonstration configuration
+approved_urls.py
+
+
+# Frontend development backups
+*_backup_*.html
+

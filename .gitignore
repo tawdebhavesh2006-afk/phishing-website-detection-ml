@@ -64,3 +64,23 @@ approved_urls.py
 # Frontend development backups
 *_backup_*.html
 
+# Include essential model development files
+!/exploring the data.ipynb
+!/final_rf_model.pkl
+!/standard_scaler.pkl
+
+# Include project datasets
+!/dataset_phishing.csv
+!/X_train_preprocessed.csv
+!/X_test_preprocessed.csv
+!/y_train.csv
+!/y_test.csv
+!/X_train_refined.csv
+!/X_test_refined.csv
+!/y_train_refined.csv
+!/y_test_refined.csv
+
+# Ignore duplicate assignment submission ZIP files
+/DATA PREPROCESSING/*.zip
+/FEATURE ENGINEERING AND SELECTION/*.zip
+/MODEL DEVELPOMENT/*.zip

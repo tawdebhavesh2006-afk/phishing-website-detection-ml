@@ -5,6 +5,7 @@
 
 # Python virtual environments
 .venv/
+.venv_verify/
 venv/
 env/
 
@@ -13,9 +14,11 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+.pytest_cache/
 
 # Development backups
 *_backup_*.py
+*_backup_*.html
 
 # Archived development files
 archive/
@@ -33,13 +36,3 @@ archive/
 # Operating system files
 Thumbs.db
 .DS_Store
-
-# Previous machine learning models
-final_rf_model.pkl
-phishing_rf_77_model.pkl
-phishing_rf_77_features.pkl
-phishing_rf_79_model.pkl
-phishing_rf_79_features.pkl
-rf_80_candidate.pkl
-# Installation verification environment
-.venv_verify/
